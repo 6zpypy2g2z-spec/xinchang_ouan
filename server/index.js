@@ -70,6 +70,9 @@ const ROOT = path.join(__dirname, '..')
 // 中间件
 app.use(cors())
 app.use(helmet({
+  // 服务器只有 HTTP（3000 端口独立部署，后面可能走 Nginx HTTPS 反代）
+  // 所以 HSTS 必须关掉，否则浏览器强制 https:// 导致 ERR_SSL_PROTOCOL_ERROR 白屏
+  hsts: false,
   // 大屏和后台都是 SPA，要允许 inline script + AMap 远程加载
   contentSecurityPolicy: {
     directives: {
