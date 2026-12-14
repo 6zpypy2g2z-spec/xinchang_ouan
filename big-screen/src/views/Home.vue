@@ -62,11 +62,6 @@ const activeEra = ref(0)
             </div>
             <div class="map-stage">
               <VillageMap @point-click="onMapPointClick" />
-              <!-- 右上印章 -->
-              <div class="seal seal-map">
-                <span>藕岸村</span>
-                <span>印</span>
-              </div>
             </div>
           </div>
         </div>
