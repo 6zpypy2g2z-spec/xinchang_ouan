@@ -3,6 +3,9 @@ import { computed, ref, onMounted } from 'vue'
 import { contentApi } from '@/services/content'
 import * as mockPoints from '../data/points'
 
+const props = defineProps({
+  scale: { type: Number, default: 1 }
+})
 const emit = defineEmits(['point-click'])
 
 // 地图视图尺寸
@@ -50,6 +53,10 @@ function onPointClick(p) {
 
 <template>
   <div class="map-container">
+    <div
+      class="map-scaler"
+      :style="props.scale !== 1 ? { transform: `scale(${props.scale})`, transformOrigin: 'center center' } : {}"
+    >
     <svg
       :width="mapWidth"
       :height="mapHeight"
@@ -185,6 +192,7 @@ function onPointClick(p) {
         <text x="28" y="56" font-size="11" fill="var(--color-text-secondary)">设备点位</text>
       </g>
     </svg>
+    </div>
   </div>
 </template>
 

@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import VillageMap from '../components/VillageMap.vue'
 import { contentApi } from '@/services/content'
 import * as mockRun from '../data/run'
@@ -10,6 +10,17 @@ const homeConfig = ref({ siteTitle: '藕溪八百年 · 一脉藕岸村' })
 const homeStats = ref([])
 const homeTimeline = ref([])
 const points = ref([])
+const showMapModal = ref(false)
+
+function openMap() { showMapModal.value = true }
+function closeMap() { showMapModal.value = false }
+function onModalPointClick(p) {
+  showMapModal.value = false
+  setTimeout(() => onMapPointClick(p), 120)
+}
+function onEsc(e) { if (e.key === 'Escape') closeMap() }
+onMounted(() => document.addEventListener('keydown', onEsc))
+onUnmounted(() => document.removeEventListener('keydown', onEsc))
 
 async function load() {
   const home = await contentApi.home()
@@ -35,7 +46,7 @@ const activeEra = ref(0)
     <!-- ===== 左主区：地图 ===== -->
     <div class="main-area">
       <!-- 地图卡片 · 装裱 -->
-      <div class="frame-card map-frame">
+      <div class="frame-card map-frame clickable" @click="openMap">
         <div class="frame-outer">
           <div class="frame-inner">
             <!-- 顶部横幅题签 -->
@@ -43,6 +54,7 @@ const activeEra = ref(0)
               <span class="banner-ornament">◆</span>
               <span class="banner-text">村 域 地 图</span>
               <span class="banner-ornament">◆</span>
+              <span class="map-hint">点击放大 ▸</span>
             </div>
             <div class="map-stage">
               <VillageMap @point-click="onMapPointClick" />
@@ -144,6 +156,31 @@ const activeEra = ref(0)
         </div>
       </div>
     </div>
+
+    <!-- ===== 地图全屏弹窗 ===== -->
+    <Teleport to="body">
+      <div
+        v-if="showMapModal"
+        class="map-modal"
+        @click.self="closeMap"
+      >
+        <div class="modal-card">
+          <div class="modal-banner">
+            <span class="mb-line"></span>
+            <span class="mb-title">村 域 地 图 · 全 景</span>
+            <span class="mb-line"></span>
+            <button class="modal-close" @click="closeMap">✕ 关闭</button>
+          </div>
+          <div class="modal-body">
+            <VillageMap :scale="1.4" @point-click="onModalPointClick" />
+          </div>
+          <div class="modal-foot">
+            <span class="mf-text">点击地图上的点位 · 可跳转对应详情页</span>
+            <span class="mf-keys">ESC / 点击空白处关闭</span>
+          </div>
+        </div>
+      </div>
+    </Teleport>
   </div>
 </template>
 
@@ -266,14 +303,14 @@ const activeEra = ref(0)
   box-shadow: inset 0 0 0 2px rgba(255,255,255,0.3);
 }
 .seal-map {
-  top: 16px;
-  right: 16px;
-  width: 68px; height: 68px;
-  font-size: 16px;
-  gap: 4px;
+  top: 14px;
+  right: 14px;
+  width: 54px; height: 54px;
+  font-size: 14px;
+  gap: 2px;
 }
-.seal-map span:first-child { font-size: 18px; letter-spacing: 2px; }
-.seal-map span:last-child { font-size: 20px; font-weight: 900; }
+.seal-map span:first-child { font-size: 15px; letter-spacing: 1px; }
+.seal-map span:last-child { font-size: 16px; font-weight: 900; }
 
 /* 底部注释 */
 .caption {
@@ -300,12 +337,12 @@ const activeEra = ref(0)
   position: relative;
 }
 .ch-mark {
-  width: 32px; height: 32px;
+  width: 26px; height: 26px;
   display: flex; align-items: center; justify-content: center;
   background: var(--color-vermilion);
   color: #fff;
   font-family: var(--font-title);
-  font-size: 16px;
+  font-size: 13px;
   font-weight: 700;
   flex-shrink: 0;
 }
@@ -358,7 +395,7 @@ const activeEra = ref(0)
 }
 .su-digit {
   font-family: var(--font-title);
-  font-size: 38px;
+  font-size: 34px;
   font-weight: 900;
   color: var(--color-vermilion);
   line-height: 1;
@@ -510,4 +547,113 @@ const activeEra = ref(0)
   .banner-text { font-size: 18px; letter-spacing: 10px; }
   .su-digit { font-size: 32px; }
 }
+
+/* ========== 地图点击态 ========== */
+.map-frame.clickable {
+  cursor: pointer;
+  transition: box-shadow 0.25s, transform 0.25s;
+}
+.map-frame.clickable:hover {
+  box-shadow: 0 6px 24px rgba(168,50,50,0.18);
+}
+.map-frame.clickable:active { transform: scale(0.995); }
+.map-hint {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--color-gold);
+  letter-spacing: 3px;
+  padding: 4px 12px;
+  border: 1px solid var(--color-gold);
+  background: rgba(255,255,255,0.4);
+}
+
+/* ========== 地图弹窗 ========== */
+.map-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(20,18,15,0.75);
+  backdrop-filter: blur(4px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: modalFade 0.2s ease;
+}
+@keyframes modalFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.modal-card {
+  width: min(1200px, 94vw);
+  height: min(800px, 92vh);
+  background: #fdfbf3;
+  border: 2px solid var(--color-gold);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4), inset 0 0 0 6px #fdfbf3, inset 0 0 0 7px var(--color-gold);
+  display: flex;
+  flex-direction: column;
+  animation: modalIn 0.25s ease;
+}
+@keyframes modalIn {
+  from { transform: scale(0.94); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.modal-banner {
+  height: 56px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #e8dfc8 0%, #dcd2bb 100%);
+  border-bottom: 2px solid var(--color-gold);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 16px;
+}
+.mb-line { flex: 1; height: 1px; background: var(--color-gold); }
+.mb-title {
+  font-family: var(--font-title);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 12px;
+  color: var(--color-ink);
+}
+.modal-close {
+  padding: 8px 20px;
+  border: 1px solid var(--color-vermilion);
+  background: transparent;
+  color: var(--color-vermilion);
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 2px;
+  font-family: var(--font-title);
+}
+.modal-close:hover {
+  background: var(--color-vermilion);
+  color: #fff;
+}
+.modal-body {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  overflow: hidden;
+}
+.modal-body :deep(.village-map) {
+  max-width: 100%;
+  max-height: 100%;
+}
+.modal-foot {
+  height: 40px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  border-top: 1px solid var(--color-border);
+  background: #f4efe2;
+  font-size: 12px;
+  color: var(--color-text-muted);
+  letter-spacing: 2px;
+}
+.mf-keys { opacity: 0.6; }
 </style>
