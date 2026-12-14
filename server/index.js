@@ -70,20 +70,13 @@ const ROOT = path.join(__dirname, '..')
 // 中间件
 app.use(cors())
 app.use(helmet({
-  // 服务器只有 HTTP（3000 端口独立部署，后面可能走 Nginx HTTPS 反代）
+  // 服务器目前只有 HTTP（3000 端口独立部署，后面可能走 Nginx HTTPS 反代）
   // 所以 HSTS 必须关掉，否则浏览器强制 https:// 导致 ERR_SSL_PROTOCOL_ERROR 白屏
   hsts: false,
-  // 大屏和后台都是 SPA，要允许 inline script + AMap 远程加载
-  contentSecurityPolicy: {
-    directives: {
-      defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", "'unsafe-inline'", "webapi.amap.com", "maps.amap.com"],
-      styleSrc:  ["'self'", "'unsafe-inline'", "fonts.googleapis.com"],
-      imgSrc:    ["'self'", "data:", "webapi.amap.com", "*.amap.com"],
-      connectSrc:["'self'", "webapi.amap.com", "*.amap.com"],
-      fontSrc:   ["'self'", "fonts.gstatic.com"],
-    },
-  },
+  // CSP 也暂时关掉：helmet 默认会加 upgrade-insecure-requests directive
+  // 一样强制把 http 改成 https，跟 HSTS 同样的白屏后果
+  // 将来配 Nginx HTTPS 反代时再打开 contentSecurityPolicy
+  contentSecurityPolicy: false,
   crossOriginResourcePolicy: { policy: 'cross-origin' },  // 允许 AMap tiles
 }))
 app.use(express.json({ limit: '20mb' }))
