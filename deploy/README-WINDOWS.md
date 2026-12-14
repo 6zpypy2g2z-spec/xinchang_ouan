@@ -33,7 +33,29 @@
 #    脚本会自动装 Node 20 + PM2 + PM2 开机自启 + 开防火墙端口
 #
 #
-# 三、代码上传
+# 三、商用环境变量（第一次部署必须配）
+# ---------------------------------------------------------------------------
+#
+#    现在启动服务器前，必须配两个东西：
+#
+#    1. JWT_SECRET —— 商用必需，没配 server/index.js 直接 crash
+#       deploy.ps1 会自动生成一个随机的写到系统环境变量，备份好
+#
+#    2. AMAP_KEY + AMAP_SECURITY_CODE —— 高德地图 JS API Key
+#       去 https://console.amap.com/dev/key/app 申请
+#       → 创建应用 → 添加 Key → 平台选「Web端(JS API)」
+#       → 安全密钥 securityJsCode 也在应用详情页拿
+#       → 控制台「域名白名单」加上你的服务器 IP / 域名
+#
+#    然后 PowerShell（管理员）执行：
+#
+#       [Environment]::SetEnvironmentVariable("AMAP_KEY", "7c847db7852715fcbdddeebe89772689", "Machine")
+#       [Environment]::SetEnvironmentVariable("AMAP_SECURITY_CODE", "你的安全密钥", "Machine")
+#
+#    ⚠️  setenv Machine 级别的环境变量，要重开 PowerShell 才会生效！
+#
+#
+# 四、代码上传
 # ---------------------------------------------------------------------------
 #
 #    # 方式 A: Git（推荐，更新最方便）
@@ -48,7 +70,7 @@
 #    pscp -r -P 22 * Administrator@你的IP:C:/xinouan/
 #
 #
-# 四、一键发布
+# 五、一键发布
 # ---------------------------------------------------------------------------
 #
 #    PowerShell（管理员）:
@@ -64,19 +86,24 @@
 #      健康检查 → curl http://127.0.0.1:3000/api/health
 #
 #
-# 五、验证
+# 六、验证
 # ---------------------------------------------------------------------------
 #
 #    浏览器打开:
 #      大屏: http://服务器IP/
-#      后台: http://服务器IP/admin/     admin / admin123
+#      后台: http://服务器IP/admin/
+#
+#    首次登录:
+#      账号 admin   密码 admin123
+#      账号 editor  密码 edit123
+#      ⚠️  商用强制首登改密！登录后会跳到「修改默认密码」页面
 #
 #    PM2 状态:
 #      pm2 status
 #      pm2 logs xinouan-digital-culture
 #
 #
-# 六、Nginx for Windows（可选，商用推荐）
+# 七、Nginx for Windows（可选，商用推荐）
 # ---------------------------------------------------------------------------
 #
 # 把 deploy\nginx-xinouan.conf 复制到 C:\nginx\conf\conf.d\xinouan.conf
@@ -93,7 +120,7 @@
 # 开防火墙 80 端口后，外网直接访问。
 #
 #
-# 七、运维常用
+# 八、运维常用
 # ---------------------------------------------------------------------------
 #
 #    pm2 status                        # 看进程
@@ -111,7 +138,7 @@
 #    copy C:\xinouan\server\db\database.sqlite C:\xinouan\backup-20261214.sqlite
 #
 #
-# 八、数据目录（升级时必须保留）
+# 九、数据目录（升级时必须保留）
 # ---------------------------------------------------------------------------
 #
 #    C:\xinouan\server\db\database.sqlite   ← 所有文章、用户、上传记录

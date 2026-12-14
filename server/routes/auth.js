@@ -20,6 +20,7 @@ router.post('/login', (req, res) => {
   const token = sign(user)
   res.json({
     token,
+    forceChange: !!user.force_change,  // 首登强制改密
     user: {
       id: user.id,
       username: user.username,
@@ -27,6 +28,31 @@ router.post('/login', (req, res) => {
       displayName: user.display_name,
     }
   })
+})
+
+// 强制改密（首登或用户主动）
+router.post('/change-password', (req, res) => {
+  const authHeader = req.headers.authorization
+  if (!authHeader) return res.status(401).json({ error: '未登录' })
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : authHeader
+  const jwt = require('jsonwebtoken')
+  let payload
+  try { payload = jwt.verify(token, process.env.JWT_SECRET) }
+  catch (e) { return res.status(401).json({ error: 'token 无效' }) }
+
+  const { oldPassword, newPassword } = req.body
+  if (!oldPassword || !newPassword) return res.status(400).json({ error: '旧密码和新密码都要填' })
+  if (newPassword.length < 6) return res.status(400).json({ error: '新密码至少 6 位' })
+
+  const user = db.prepare('SELECT * FROM users WHERE id = ?').get(payload.id)
+  if (!user) return res.status(404).json({ error: '用户不存在' })
+  if (!bcrypt.compareSync(oldPassword, user.password)) {
+    return res.status(401).json({ error: '旧密码不对' })
+  }
+
+  const hash = bcrypt.hashSync(newPassword, 10)
+  db.prepare('UPDATE users SET password = ?, force_change = 0 WHERE id = ?').run(hash, user.id)
+  res.json({ ok: true, message: '密码已更新' })
 })
 
 // 获取当前用户
@@ -37,7 +63,7 @@ router.get('/me', (req, res) => {
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : authHeader
   const jwt = require('jsonwebtoken')
   try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET || 'xinouan-secret-key-2026')
+    const payload = jwt.verify(token, process.env.JWT_SECRET)
     const user = db.prepare('SELECT id, username, role, display_name FROM users WHERE id = ?').get(payload.id)
     if (!user) return res.status(404).json({ error: '用户不存在' })
     res.json(user)

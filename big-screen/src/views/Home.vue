@@ -67,12 +67,6 @@ const activeEra = ref(0)
                 <span>藕岸村</span>
                 <span>印</span>
               </div>
-              <!-- 下方注释 -->
-              <div class="caption">
-                <span class="cap-line"></span>
-                <span class="cap-text">标注 自然村 · 文物点 · 设施点位</span>
-                <span class="cap-line"></span>
-              </div>
             </div>
           </div>
         </div>
@@ -282,7 +276,7 @@ const activeEra = ref(0)
             <button class="modal-close" @click="closeMap">✕ 关闭</button>
           </div>
           <div class="modal-body">
-            <VillageMap :scale="1.4" @point-click="onModalPointClick" />
+            <VillageMap container-id="bigscreen-amap-modal" :scale="1.4" @point-click="onModalPointClick" />
           </div>
           <div class="modal-foot">
             <span class="mf-text">点击地图上的点位 · 可跳转对应详情页</span>
@@ -301,6 +295,7 @@ const activeEra = ref(0)
   height: 100%;
   display: grid;
   grid-template-columns: 1fr 480px;
+  grid-template-rows: 1fr;
   gap: 20px;
   padding: 18px;
   overflow: hidden;
@@ -352,20 +347,40 @@ const activeEra = ref(0)
   display: flex;
   flex-direction: column;
   min-width: 0;
+  height: 100%;
 }
 .side-area {
   display: flex;
   flex-direction: column;
   gap: 14px;
   overflow-y: auto;
+  height: 100%;
 }
 .side-area .frame-card {
   background: #fdfbf3;
 }
 
 /* ========== 地图卡 ========== */
-.map-frame { flex: 1; }
+.map-frame {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.map-frame > .frame-outer {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.map-frame > .frame-outer > .frame-inner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
 .banner {
+  flex-shrink: 0;
   height: 44px;
   background: linear-gradient(180deg, #e8dfc8 0%, #dcd2bb 100%);
   color: var(--color-ink);
@@ -388,14 +403,19 @@ const activeEra = ref(0)
   color: var(--color-ink);
 }
 .map-stage {
+  flex: 1;
+  min-height: 0;
   position: relative;
   padding: 10px;
   background: #fdfbf3;
-  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .map-stage :deep(svg) {
-  width: 100%;
-  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 900 / 560;
   display: block;
 }
 /* 印章 */
@@ -422,19 +442,6 @@ const activeEra = ref(0)
 }
 .seal-map span:first-child { font-size: 15px; letter-spacing: 1px; }
 .seal-map span:last-child { font-size: 16px; font-weight: 900; }
-
-/* 底部注释 */
-.caption {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 6px 10px;
-  background: var(--color-paper-dark);
-  font-size: 11px;
-  color: var(--color-ink-light);
-  letter-spacing: 2px;
-}
-.cap-line { flex: 1; height: 1px; background: var(--color-border); }
 
 /* ========== 卡头（共通） ========== */
 .card-head {

@@ -7,6 +7,13 @@ const db = require('../db/database')
 
 const router = express.Router()
 
+// 商用安全：只允许图片、音频、视频
+const ALLOWED_MIME = [
+  'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/bmp',
+  'audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/ogg',
+  'video/mp4', 'video/quicktime', 'video/webm', 'video/x-msvideo',
+]
+
 const uploadDir = path.join(__dirname, '..', 'uploads')
 if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true })
 
@@ -20,7 +27,8 @@ const storage = multer.diskStorage({
     cb(null, dir)
   },
   filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname)
+    // uuid 重命名，避免路径穿越 / 文件名冲突
+    const ext = path.extname(file.originalname).toLowerCase()
     cb(null, `${Date.now()}_${uuidv4().slice(0, 8)}${ext}`)
   }
 })
@@ -28,6 +36,13 @@ const storage = multer.diskStorage({
 const upload = multer({
   storage,
   limits: { fileSize: 50 * 1024 * 1024 }, // 50MB
+  fileFilter: (req, file, cb) => {
+    if (ALLOWED_MIME.includes(file.mimetype)) {
+      cb(null, true)
+    } else {
+      cb(new Error(`不支持的文件类型：${file.mimetype}。只允许 image / audio / video`))
+    }
+  }
 })
 
 // 上传

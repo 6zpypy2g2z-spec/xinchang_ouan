@@ -210,6 +210,8 @@ onUnmounted(() => clearInterval(timer))
 /* 主体 */
 .app-main {
   flex: 1;
+  height: 0;
+  min-height: 0;
   overflow: hidden;
   position: relative;
 }

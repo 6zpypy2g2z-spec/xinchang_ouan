@@ -11,6 +11,21 @@ module.exports = {
     env_production: {
       NODE_ENV: 'production',
       PORT: 3000,
+      // ========== 商用必需环境变量 ==========
+      // JWT_SECRET 必须在部署时用 setx 或 pm2 env:set 配置
+      // 不要把密钥硬编码提交到 git！
+      JWT_SECRET:          process.env.JWT_SECRET          || '',
+      AMAP_KEY:            process.env.AMAP_KEY            || '',
+      AMAP_SECURITY_CODE:  process.env.AMAP_SECURITY_CODE  || '',
+      MAP_PROVIDER:        process.env.MAP_PROVIDER        || 'amap',
+      ORTHO_TILE_URL:      process.env.ORTHO_TILE_URL      || '',
+      // 运行模块（全 mock，对接真实平台时改 useRealPlatform=true 并填 token）
+      CAMERA_URL:   process.env.CAMERA_URL   || '',
+      CAMERA_TOKEN: process.env.CAMERA_TOKEN || '',
+      DRONE_URL:    process.env.DRONE_URL    || '',
+      DRONE_KEY:    process.env.DRONE_KEY    || '',
+      PARKING_URL:  process.env.PARKING_URL  || '',
+      PARKING_TOKEN:process.env.PARKING_TOKEN|| '',
     },
     // 崩溃自动重启（最多 10 次 / 分钟）
     autorestart: true,

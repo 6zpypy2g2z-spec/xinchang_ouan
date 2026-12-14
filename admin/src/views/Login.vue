@@ -7,7 +7,7 @@ import { ElMessage } from 'element-plus'
 const router = useRouter()
 const userStore = useUserStore()
 
-const form = ref({ username: 'admin', password: 'admin123' })
+const form = ref({ username: '', password: '' })
 const loading = ref(false)
 
 async function handleLogin() {
@@ -17,9 +17,14 @@ async function handleLogin() {
   }
   loading.value = true
   try {
-    await userStore.login(form.value.username, form.value.password)
-    ElMessage.success('登录成功')
-    router.push('/')
+    const data = await userStore.login(form.value.username, form.value.password)
+    if (data.forceChange) {
+      ElMessage.warning('首次登录，请先修改默认密码')
+      router.push('/change-password')
+    } else {
+      ElMessage.success('登录成功')
+      router.push('/')
+    }
   } catch (e) {
     ElMessage.error(e.response?.data?.error || '登录失败')
   } finally {
@@ -45,7 +50,7 @@ async function handleLogin() {
         </el-form-item>
       </el-form>
       <div style="text-align:center;color:#bbb;font-size:12px">
-        默认账号 admin / admin123 &nbsp;|&nbsp; editor / edit123
+        商用环境请立即修改默认密码
       </div>
     </div>
   </div>

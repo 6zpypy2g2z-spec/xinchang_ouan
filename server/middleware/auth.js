@@ -1,6 +1,10 @@
 const jwt = require('jsonwebtoken')
 
-const JWT_SECRET = process.env.JWT_SECRET || 'xinouan-secret-key-2026'
+const JWT_SECRET = process.env.JWT_SECRET
+if (!JWT_SECRET) {
+  console.error('❌ 启动失败：必须设置环境变量 JWT_SECRET（随机字符串，用 `openssl rand -base64 48` 生成）')
+  process.exit(1)
+}
 
 function sign(user) {
   return jwt.sign(

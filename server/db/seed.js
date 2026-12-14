@@ -10,12 +10,12 @@ function seed() {
   const userCount = db.prepare('SELECT COUNT(*) as cnt FROM users').get().cnt
   if (userCount === 0) {
     const hash = bcrypt.hashSync('admin123', 10)
-    db.prepare('INSERT INTO users (id, username, password, role, display_name) VALUES (?, ?, ?, ?, ?)')
+    db.prepare('INSERT INTO users (id, username, password, role, display_name, force_change) VALUES (?, ?, ?, ?, ?, 1)')
       .run(uuidv4(), 'admin', hash, 'admin', '系统管理员')
     const hash2 = bcrypt.hashSync('edit123', 10)
-    db.prepare('INSERT INTO users (id, username, password, role, display_name) VALUES (?, ?, ?, ?, ?)')
+    db.prepare('INSERT INTO users (id, username, password, role, display_name, force_change) VALUES (?, ?, ?, ?, ?, 1)')
       .run(uuidv4(), 'editor', hash2, 'editor', '小编')
-    console.log('  ✅ 用户创建完毕（admin/admin123, editor/edit123）')
+    console.log('  ✅ 用户创建完毕（admin/admin123, editor/edit123）⚠️ 首次登录会强制改密')
   }
 
   // ========== 栏目 ==========

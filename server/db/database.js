@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS users (
   password TEXT NOT NULL,
   role TEXT NOT NULL DEFAULT 'editor',
   display_name TEXT,
+  force_change INTEGER DEFAULT 1,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -172,5 +173,12 @@ CREATE TABLE IF NOT EXISTS home_stats (
   sort INTEGER DEFAULT 0
 );
 `)
+
+// ========== 迁移：给已有 users 表补 force_change 列 ==========
+try {
+  db.exec('ALTER TABLE users ADD COLUMN force_change INTEGER DEFAULT 1')
+} catch (_) {
+  // 列已存在就忽略
+}
 
 module.exports = db

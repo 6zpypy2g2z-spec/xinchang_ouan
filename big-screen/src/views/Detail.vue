@@ -240,7 +240,7 @@ function fixImgUrl(url) {
 
 /* ===== 文章 ===== */
 .article {
-  max-width: 920px;
+  max-width: none;
   margin: 0 auto;
   background: #fdfbf3;
   border: 1px solid var(--color-border);
@@ -259,7 +259,7 @@ function fixImgUrl(url) {
 /* 大图 */
 .a-hero {
   width: 100%;
-  height: 360px;
+  height: clamp(260px, 22vw, 480px);
   overflow: hidden;
   border-bottom: 1px solid var(--color-border);
 }
@@ -271,7 +271,7 @@ function fixImgUrl(url) {
 
 /* 标题区 */
 .a-head {
-  padding: 36px 50px 20px;
+  padding: 36px clamp(40px, 6vw, 120px) 20px;
   text-align: center;
   position: relative;
 }
@@ -335,7 +335,7 @@ function fixImgUrl(url) {
   grid-template-columns: 1fr auto 1fr;
   gap: 16px;
   align-items: center;
-  margin: 28px 50px;
+  margin: 28px clamp(40px, 6vw, 120px);
   padding: 18px;
   background: #f7f2e5;
   border: 1px solid var(--color-border-light);
@@ -371,7 +371,7 @@ function fixImgUrl(url) {
 
 /* 正文 */
 .a-body {
-  padding: 20px 50px 28px;
+  padding: 20px clamp(40px, 6vw, 120px) 28px;
 }
 .rich-text {
   font-size: 17px;
@@ -436,7 +436,7 @@ function fixImgUrl(url) {
 
 /* 视频 */
 .a-video {
-  margin: 16px 50px 28px;
+  margin: 16px clamp(40px, 6vw, 120px) 28px;
   padding: 20px;
   background: #f4efe2;
   border: 1px solid var(--color-border-light);
@@ -491,7 +491,7 @@ function fixImgUrl(url) {
 
 /* 楹联 */
 .a-couplet {
-  margin: 28px 50px 20px;
+  margin: 28px clamp(40px, 6vw, 120px) 20px;
   padding: 24px 40px;
   background: linear-gradient(180deg, #f4efe2 0%, #ede4d0 100%);
   border-top: 2px solid var(--color-gold);
@@ -516,7 +516,7 @@ function fixImgUrl(url) {
 
 /* 出处 */
 .a-source {
-  margin: 0 50px 40px;
+  margin: 0 clamp(40px, 6vw, 120px) 40px;
   padding-top: 14px;
   border-top: 1px dashed var(--color-border-light);
   display: flex;
@@ -541,7 +541,7 @@ function fixImgUrl(url) {
 
 /* ===== 人物详情 ===== */
 .person-detail {
-  max-width: 800px;
+  max-width: none;
   margin: 0 auto;
   background: #fdfbf3;
   border: 1px solid var(--color-border);
@@ -560,7 +560,7 @@ function fixImgUrl(url) {
 .pd-hero {
   display: flex;
   gap: 28px;
-  padding: 36px 44px;
+  padding: 36px clamp(40px, 6vw, 120px);
   background: linear-gradient(135deg, #ede4d0 0%, #fdfbf3 100%);
   border-bottom: 1px solid var(--color-border);
 }
@@ -600,7 +600,7 @@ function fixImgUrl(url) {
 }
 
 .pd-section {
-  padding: 26px 44px;
+  padding: 26px clamp(40px, 6vw, 120px);
   border-bottom: 1px solid var(--color-border-light);
 }
 .pd-section:last-child { border-bottom: none; }

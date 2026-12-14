@@ -7,6 +7,23 @@
  */
 
 module.exports = {
+  // ========== 地图 ==========
+  map: {
+    provider: process.env.MAP_PROVIDER || 'amap',
+    amap: {
+      key: process.env.AMAP_KEY || '',           // ⚠️ 商用必须设环境变量，别硬编码
+      securityJsCode: process.env.AMAP_SECURITY_CODE || '',
+      version: '2.0',
+      // 默认视图中心（藕岸村）
+      center: [120.87, 29.55],
+      zoom: 17,
+      // 样式：normal(标准) | dark | light | satellite(卫星图，可作正射影像过渡)
+      style: 'amap://styles/normal',
+      // 后期正射影像 tile 模板（provider=orthophoto 时用）
+      orthoTileUrl: process.env.ORTHO_TILE_URL || '',
+    },
+  },
+
   // ========== 运行模块统一配置 ==========
   runtime: {
     // 数据刷新间隔（秒），大屏轮询用

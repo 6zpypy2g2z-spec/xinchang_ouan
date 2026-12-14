@@ -1,8 +1,20 @@
 const express = require('express')
 const cors = require('cors')
+const helmet = require('helmet')
+const rateLimit = require('express-rate-limit')
 const path = require('path')
 const fs = require('fs')
 const { seed } = require('./db/seed')
+
+// ========== 启动前校验 ==========
+const missing = []
+if (!process.env.JWT_SECRET) missing.push('JWT_SECRET (openssl rand -base64 48)')
+// 高德 Key 缺失不 crash（大屏可能离线跑），但打警告
+if (!process.env.AMAP_KEY) console.warn('⚠️  未设 AMAP_KEY 环境变量 → 地图底图加载会失败')
+if (missing.length) {
+  console.error(`❌ 启动失败：缺少必需环境变量：\n   ${missing.join('\n   ')}`)
+  process.exit(1)
+}
 
 // ========== 商用级错误保护 ==========
 const LOG_DIR = path.join(__dirname, 'logs')
@@ -57,7 +69,31 @@ const ROOT = path.join(__dirname, '..')
 
 // 中间件
 app.use(cors())
+app.use(helmet({
+  // 大屏和后台都是 SPA，要允许 inline script + AMap 远程加载
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", "'unsafe-inline'", "webapi.amap.com", "maps.amap.com"],
+      styleSrc:  ["'self'", "'unsafe-inline'", "fonts.googleapis.com"],
+      imgSrc:    ["'self'", "data:", "webapi.amap.com", "*.amap.com"],
+      connectSrc:["'self'", "webapi.amap.com", "*.amap.com"],
+      fontSrc:   ["'self'", "fonts.gstatic.com"],
+    },
+  },
+  crossOriginResourcePolicy: { policy: 'cross-origin' },  // 允许 AMap tiles
+}))
 app.use(express.json({ limit: '20mb' }))
+
+// 登录接口限流：15 分钟同一 IP 最多 10 次（防爆破）
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: '登录太频繁，15 分钟后再试' },
+})
+app.post('/api/auth/login', loginLimiter)
 
 // 请求日志（简单 access log）
 app.use((req, res, next) => {
@@ -83,6 +119,24 @@ app.use('/api',          require('./routes/content'))
 app.use('/api',          require('./routes/ops'))
 app.use('/api/home',     require('./routes/home'))
 app.use('/api/uploads',  require('./routes/uploads'))
+
+// 地图配置（公开，前端大屏+后台都用）
+app.get('/api/config/map', (req, res) => {
+  const cfg = require('./config/runtime')
+  const m = cfg.map
+  res.json({
+    provider: m.provider,
+    amap: {
+      key: m.amap.key,
+      securityJsCode: m.amap.securityJsCode,
+      version: m.amap.version,
+      center: m.amap.center,
+      zoom: m.amap.zoom,
+      style: m.amap.style,
+      orthoTileUrl: m.amap.orthoTileUrl,
+    },
+  })
+})
 
 app.get('/api/health', (req, res) => {
   const config = require('./config/runtime')

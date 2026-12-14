@@ -10,7 +10,66 @@ $Root    = Split-Path $PSScriptRoot -Parent
 
 function Write-Step($msg) { Write-Host "`n>>> $msg" -ForegroundColor Cyan }
 function Write-Ok($msg)   { Write-Host "    ✅ $msg" -ForegroundColor Green }
+function Write-Warn($msg) { Write-Host "    ⚠️  $msg" -ForegroundColor Yellow }
 function Write-Err($msg)  { Write-Host "    ❌ $msg" -ForegroundColor Red }
+
+# ---------- 0. 商用环境变量 ----------
+Write-Step "商用环境变量检查"
+
+$missing = @()
+$envs = @('JWT_SECRET', 'AMAP_KEY', 'AMAP_SECURITY_CODE')
+$names = @{
+    JWT_SECRET         = 'JWT_SECRET（必需：session 签名密钥）'
+    AMAP_KEY           = 'AMAP_KEY（必需：高德地图 JS API Key）'
+    AMAP_SECURITY_CODE = 'AMAP_SECURITY_CODE（高德安全密钥，申请 Key 时一并拿到）'
+}
+
+foreach ($k in $envs) {
+    $val = [Environment]::GetEnvironmentVariable($k, 'Process')
+    if (-not $val) {
+        $val = [Environment]::GetEnvironmentVariable($k, 'User')
+    }
+    if (-not $val) {
+        $val = [Environment]::GetEnvironmentVariable($k, 'Machine')
+    }
+    if (-not $val -or $val -eq '') {
+        $missing += $k
+    } else {
+        [Environment]::SetEnvironmentVariable($k, $val, 'Process')  # 注入当前进程供后面用
+        Write-Ok "$($names[$k]) = $($val.Substring(0, [Math]::Min(6, $val.Length)))****(已配置)"
+    }
+}
+
+# JWT_SECRET 自动生成（商用必须）
+if ($missing -contains 'JWT_SECRET') {
+    Write-Warn "未检测到 JWT_SECRET → 自动生成一个随机密钥（首次部署）"
+    # PowerShell 生成 48 字节 base64
+    $bytes = New-Object byte[] 48
+    $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+    $rng.GetBytes($bytes)
+    $jwtSecret = [Convert]::ToBase64String($bytes)
+
+    # 写到系统级环境变量（所有用户可读到）
+    [Environment]::SetEnvironmentVariable('JWT_SECRET', $jwtSecret, 'Machine')
+    [Environment]::SetEnvironmentVariable('JWT_SECRET', $jwtSecret, 'Process')
+    Write-Ok "JWT_SECRET 已生成并写入「系统环境变量」"
+    Write-Host "    ⚠️  请立刻把这个备份到安全位置，卸载/重装系统就没了：" -ForegroundColor Yellow
+    Write-Host "       $jwtSecret" -ForegroundColor Yellow
+    $missing = $missing | Where-Object { $_ -ne 'JWT_SECRET' }
+}
+
+# 高德 Key 警告
+if ($missing -contains 'AMAP_KEY') {
+    Write-Err "未配置 AMAP_KEY → 地图底图加载会失败"
+    Write-Host "    在 PowerShell 执行以下命令（管理员）："
+    Write-Host '    [Environment]::SetEnvironmentVariable("AMAP_KEY", "你的Key", "Machine")'
+    Write-Host '    [Environment]::SetEnvironmentVariable("AMAP_SECURITY_CODE", "你的安全密钥", "Machine")'
+    Write-Host '    然后重开 PowerShell 再跑 deploy.ps1'
+}
+
+if ($missing.Count -gt 0) {
+    Write-Warn "仍有 $($missing.Count) 个环境变量缺失，但继续部署（地图/Geocoder 会有问题）"
+}
 
 # ---------- 1. 后端 ----------
 Write-Step "后端依赖安装"
@@ -45,13 +104,14 @@ Write-Ok "后台构建 OK"
 Pop-Location
 
 # ---------- 4. PM2 ----------
-Write-Step "PM2 启动 / 重载"
+Write-Step "PM2 启动 / 重载（env_production）"
 Push-Location "$Root\server"
 $existing = pm2 describe $AppName 2>$null
 if ($LASTEXITCODE -eq 0) {
-    pm2 reload $AppName
+    # 重载时也要带上最新环境变量
+    pm2 reload $AppName --update-env
 } else {
-    pm2 start ecosystem.config.js --only $AppName
+    pm2 start ecosystem.config.js --only $AppName --env production
 }
 pm2 save
 Pop-Location

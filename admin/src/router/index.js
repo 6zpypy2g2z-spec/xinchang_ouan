@@ -2,6 +2,7 @@ import { createRouter, createWebHashHistory } from 'vue-router'
 
 const routes = [
   { path: '/login', component: () => import('../views/Login.vue'), meta: { noAuth: true } },
+  { path: '/change-password', component: () => import('../views/ChangePassword.vue') },
   {
     path: '/',
     component: () => import('../layouts/AdminLayout.vue'),
