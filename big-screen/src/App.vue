@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import AlertBar from './components/AlertBar.vue'
 import NavTabs from './components/NavTabs.vue'
@@ -16,6 +16,18 @@ const isDetail = computed(() => route.name === 'detail')
 const theme = computed(() => {
   return route.path.startsWith('/culture/redmemory') ? 'red' : ''
 })
+
+// 底部时钟
+const now = ref(new Date())
+let timer = null
+function fmt(n) { return String(n).padStart(2, '0') }
+const clock = computed(() => {
+  const d = now.value
+  const weekdays = ['日','一','二','三','四','五','六']
+  return `${d.getFullYear()}.${fmt(d.getMonth()+1)}.${fmt(d.getDate())}  星期${weekdays[d.getDay()]}  ${fmt(d.getHours())}:${fmt(d.getMinutes())}:${fmt(d.getSeconds())}`
+})
+onMounted(() => { timer = setInterval(() => now.value = new Date(), 1000) })
+onUnmounted(() => clearInterval(timer))
 </script>
 
 <template>
@@ -62,6 +74,23 @@ const theme = computed(() => {
     <main class="app-main">
       <router-view />
     </main>
+
+    <!-- 底部信息栏 -->
+    <footer class="app-footer">
+      <div class="foot-left">
+        <span class="foot-label">项目</span>
+        <span class="foot-val">藕岸村数字文化展示大屏</span>
+      </div>
+      <div class="foot-center">
+        <span class="fc-sep">◆</span>
+        <span class="fc-text">千年古村 · 文脉永续</span>
+        <span class="fc-sep">◆</span>
+      </div>
+      <div class="foot-right">
+        <span class="foot-label">运行时</span>
+        <span class="foot-val clock">{{ clock }}</span>
+      </div>
+    </footer>
   </div>
 </template>
 
@@ -225,5 +254,78 @@ const theme = computed(() => {
   display: flex;
   align-items: center;
   flex-shrink: 0;
+}
+
+/* ========== 底部信息栏 ========== */
+.app-footer {
+  height: 38px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 22px;
+  background: linear-gradient(0deg, var(--color-paper-dark) 0%, var(--color-paper) 100%);
+  border-top: 2px solid var(--color-border);
+  position: relative;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+.app-footer::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-ochre) 0px, var(--color-ochre) 8px,
+    transparent 8px, transparent 16px
+  );
+  opacity: 0.5;
+}
+.foot-left, .foot-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 280px;
+}
+.foot-right { justify-content: flex-end; }
+.foot-label {
+  padding: 2px 8px;
+  background: var(--color-vermilion);
+  color: #fff;
+  font-size: 11px;
+  font-family: var(--font-title);
+  letter-spacing: 2px;
+}
+.foot-val {
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+.foot-val.clock {
+  font-family: 'SF Mono', Menlo, Consolas, monospace;
+  letter-spacing: 1px;
+  font-size: 12px;
+  color: var(--color-ink);
+}
+.foot-center {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  justify-content: center;
+}
+.fc-text {
+  font-family: var(--font-title);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 8px;
+  color: var(--color-gold);
+}
+.fc-sep {
+  color: var(--color-gold);
+  opacity: 0.6;
+  font-size: 10px;
 }
 </style>

@@ -11,6 +11,8 @@ const homeStats = ref([])
 const homeTimeline = ref([])
 const points = ref([])
 const showMapModal = ref(false)
+const cameras = ref([])
+const events = ref([])
 
 function openMap() { showMapModal.value = true }
 function closeMap() { showMapModal.value = false }
@@ -28,6 +30,8 @@ async function load() {
   homeStats.value = home.stats?.length ? home.stats : (mockRun.homeStats || [])
   homeTimeline.value = home.timeline?.length ? home.timeline : (mockRun.homeTimeline || [])
   points.value = await contentApi.points()
+  cameras.value = mockRun.cameras || []
+  events.value = mockRun.events || []
 }
 onMounted(load)
 
@@ -71,6 +75,43 @@ const activeEra = ref(0)
               </div>
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- 底部：今日概览信息条 -->
+      <div class="today-bar">
+        <div class="tb-item">
+          <span class="tb-mark">◆</span>
+          <span class="tb-label">今日浏览</span>
+          <span class="tb-value">128</span>
+          <span class="tb-unit">人次</span>
+        </div>
+        <div class="tb-divider"></div>
+        <div class="tb-item">
+          <span class="tb-mark ok">●</span>
+          <span class="tb-label">设备在线</span>
+          <span class="tb-value">8</span>
+          <span class="tb-unit">/ 9</span>
+        </div>
+        <div class="tb-divider"></div>
+        <div class="tb-item">
+          <span class="tb-mark warn">▲</span>
+          <span class="tb-label">待处理</span>
+          <span class="tb-value">3</span>
+          <span class="tb-unit">条</span>
+        </div>
+        <div class="tb-divider"></div>
+        <div class="tb-item">
+          <span class="tb-mark">◆</span>
+          <span class="tb-label">节气</span>
+          <span class="tb-value">大雪</span>
+        </div>
+        <div class="tb-divider"></div>
+        <div class="tb-poem">
+          <span class="tp-quote">「</span>
+          <span class="tp-text">梅须逊雪三分白，雪却输梅一段香</span>
+          <span class="tp-quote">」</span>
+          <span class="tp-src">—— 卢钺《雪梅》</span>
         </div>
       </div>
     </div>
@@ -153,6 +194,75 @@ const activeEra = ref(0)
             <span class="pb-top">运 行 事 务</span>
             <span class="pb-bot">巡查村内运行</span>
           </button>
+        </div>
+      </div>
+
+      <!-- 运行概览 -->
+      <div class="frame-card ops-frame">
+        <div class="card-head">
+          <span class="ch-mark">运</span>
+          <div class="head-text">
+            <div class="head-title">乡村运行</div>
+            <div class="head-sub">Village Operation</div>
+          </div>
+          <button class="head-more" @click="$router.push('/ops/camera')">查看全部 ▸</button>
+        </div>
+        <div class="ops-body">
+          <!-- 左：摄像头 2×2 缩略图 -->
+          <div class="ops-cameras">
+            <div
+              v-for="(cam, i) in cameras.slice(0, 4)"
+              :key="cam.id"
+              class="ocam"
+              :class="{ offline: cam.status !== 'online' }"
+              @click="$router.push('/ops/camera')"
+            >
+              <div class="ocam-screen">
+                <div class="ocam-scan"></div>
+                <div class="ocam-osd">
+                  <span>{{ cam.name }}</span>
+                  <span class="ocam-status" :class="cam.status">{{ cam.status === 'online' ? '● LIVE' : '○ 离线' }}</span>
+                </div>
+              </div>
+              <div class="ocam-cap">{{ cam.village || '藕岸村' }}</div>
+            </div>
+          </div>
+          <!-- 右：设备状态 + 事件列表 -->
+          <div class="ops-right">
+            <div class="ops-status">
+              <div class="os-row">
+                <span class="os-label">摄像头</span>
+                <span class="os-val"><b>8</b>/9</span>
+              </div>
+              <div class="os-row">
+                <span class="os-label">停车泊位</span>
+                <span class="os-val"><b>42</b>/60</span>
+              </div>
+              <div class="os-row">
+                <span class="os-label">无人机</span>
+                <span class="os-val ok">● 在线</span>
+              </div>
+            </div>
+            <div class="ops-alerts">
+              <div class="oa-title">
+                <span>今日事件</span>
+                <span class="oa-count">{{ events.length }}</span>
+              </div>
+              <div class="oa-list">
+                <div
+                  v-for="e in events.slice(0, 3)"
+                  :key="e.id"
+                  class="oa-item"
+                  :class="e.level"
+                  @click="$router.push('/ops/events')"
+                >
+                  <span class="oa-tag">{{ e.type }}</span>
+                  <span class="oa-text">{{ e.title }}</span>
+                  <span class="oa-time">{{ e.time }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -240,6 +350,7 @@ const activeEra = ref(0)
 /* ========== 布局 ========== */
 .main-area {
   display: flex;
+  flex-direction: column;
   min-width: 0;
 }
 .side-area {
@@ -656,4 +767,267 @@ const activeEra = ref(0)
   letter-spacing: 2px;
 }
 .mf-keys { opacity: 0.6; }
+
+/* ========== 今日概览信息条 ========== */
+.today-bar {
+  height: 58px;
+  margin-top: 14px;
+  background: linear-gradient(90deg, #f4efe2 0%, #f8f3e8 50%, #f4efe2 100%);
+  border: 1px solid var(--color-border);
+  border-top: 2px solid var(--color-gold);
+  display: flex;
+  align-items: center;
+  padding: 0 18px;
+  gap: 18px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.tb-item {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+}
+.tb-mark {
+  color: var(--color-gold);
+  font-size: 10px;
+  margin-right: 2px;
+}
+.tb-mark.ok { color: var(--color-success); }
+.tb-mark.warn { color: var(--color-warning); }
+.tb-label {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  letter-spacing: 2px;
+}
+.tb-value {
+  font-family: var(--font-title);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-vermilion);
+  line-height: 1;
+}
+.tb-unit {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  letter-spacing: 1px;
+}
+.tb-divider {
+  width: 1px;
+  height: 24px;
+  background: linear-gradient(180deg, transparent, var(--color-border) 30%, var(--color-border) 70%, transparent);
+}
+.tb-poem {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 6px;
+  overflow: hidden;
+}
+.tp-quote {
+  font-family: var(--font-title);
+  font-size: 16px;
+  color: var(--color-gold);
+  opacity: 0.7;
+}
+.tp-text {
+  font-family: var(--font-title);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-ink);
+  letter-spacing: 2px;
+}
+.tp-src {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  letter-spacing: 1px;
+  margin-left: 8px;
+}
+
+/* ========== 运行概览 ========== */
+.head-more {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--color-vermilion);
+  background: transparent;
+  border: 1px solid var(--color-vermilion);
+  padding: 4px 12px;
+  cursor: pointer;
+  letter-spacing: 1px;
+  font-family: inherit;
+  transition: all 0.18s;
+}
+.head-more:hover {
+  background: var(--color-vermilion);
+  color: #fff;
+}
+.ops-frame .head-more { margin-top: 0; }
+
+.ops-body {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+}
+.ops-cameras {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  min-width: 0;
+}
+.ocam {
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.ocam:hover { transform: translateY(-2px); }
+.ocam-screen {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16/10;
+  background: #1a2a2a;
+  border: 1px solid #3a4a4a;
+  overflow: hidden;
+}
+.ocam-screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(135deg, rgba(168,200,180,0.25) 0%, transparent 50%),
+    linear-gradient(315deg, rgba(139,168,184,0.2) 0%, transparent 50%);
+}
+.ocam-scan {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+  animation: scanMove 3s linear infinite;
+}
+@keyframes scanMove {
+  0% { top: 0; }
+  100% { top: 100%; }
+}
+.ocam-osd {
+  position: absolute;
+  left: 6px; right: 6px; bottom: 4px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: rgba(255,255,255,0.85);
+  font-family: monospace;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+}
+.ocam-status.live { color: #5ec85e; }
+.ocam-status.offline { color: #c85e5e; }
+.ocam.offline .ocam-screen {
+  background: #2a2020;
+  opacity: 0.7;
+}
+.ocam-cap {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  margin-top: 4px;
+  letter-spacing: 1px;
+  text-align: center;
+}
+
+.ops-right {
+  width: 180px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ops-status {
+  background: #f8f3e8;
+  border: 1px solid var(--color-border);
+  padding: 10px 12px;
+}
+.os-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 12px;
+  padding: 3px 0;
+  letter-spacing: 1px;
+}
+.os-label { color: var(--color-text-secondary); }
+.os-val {
+  font-family: var(--font-title);
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.os-val b { color: var(--color-vermilion); font-weight: 700; }
+.os-val.ok { color: var(--color-success); }
+
+.ops-alerts {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.oa-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  letter-spacing: 2px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--color-border);
+  margin-bottom: 6px;
+}
+.oa-count {
+  font-family: var(--font-title);
+  background: var(--color-vermilion);
+  color: #fff;
+  font-size: 11px;
+  padding: 1px 8px;
+  letter-spacing: 0;
+}
+.oa-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow: hidden;
+}
+.oa-item {
+  display: grid;
+  grid-template-columns: 36px 1fr 38px;
+  gap: 6px;
+  align-items: center;
+  padding: 5px 6px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 0.18s;
+  border-left: 2px solid transparent;
+}
+.oa-item:hover { background: rgba(201,168,76,0.08); }
+.oa-item.warn { border-left-color: var(--color-warning); }
+.oa-item.info { border-left-color: var(--color-water); }
+.oa-item.danger { border-left-color: var(--color-danger); }
+.oa-tag {
+  text-align: center;
+  font-size: 10px;
+  padding: 1px 0;
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  letter-spacing: 1px;
+}
+.oa-item.warn .oa-tag { border-color: var(--color-warning); color: var(--color-warning); }
+.oa-item.info .oa-tag { border-color: var(--color-water); color: var(--color-water); }
+.oa-item.danger .oa-tag { border-color: var(--color-danger); color: var(--color-danger); }
+.oa-text {
+  color: var(--color-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.oa-time {
+  color: var(--color-text-muted);
+  font-family: monospace;
+  font-size: 10px;
+  text-align: right;
+}
 </style>
