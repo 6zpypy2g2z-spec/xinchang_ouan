@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  藕岸村数字文化展厅 - 系统级守护服务
+  用途: 开机自启、崩溃自动重启、日志持久化
+  安装: cd server && sudo bash install-launchd.sh
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.xinouan.digital-culture</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/zhanghong/.nvm/versions/node/v20.20.2/bin/node</string>
+        <string>/Users/zhanghong/Documents/编程/xinouan/server/index.js</string>
+    </array>
+
+    <!-- 工作目录 -->
+    <key>WorkingDirectory</key>
+    <string>/Users/zhanghong/Documents/编程/xinouan/server</string>
+
+    <!-- 环境变量 -->
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/Users/zhanghong/.nvm/versions/node/v20.20.2/bin:/usr/local/bin:/usr/bin:/bin</string>
+        <key>NODE_ENV</key>
+        <string>production</string>
+        <key>PORT</key>
+        <string>3000</string>
+    </dict>
+
+    <!-- 崩溃自动重启（关键！） -->
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <dict>
+        <key>SuccessfulExit</key>
+        <false/>
+        <key>Crashed</key>
+        <true/>
+        <key>AfterInitialFailures</key>
+        <true/>
+    </dict>
+
+    <!-- 端口冲突等启动失败重试间隔（秒） -->
+    <key>ThrottleInterval</key>
+    <integer>5</integer>
+
+    <!-- 标准输出/错误日志 -->
+    <key>StandardOutPath</key>
+    <string>/Users/zhanghong/Documents/编程/xinouan/server/logs/stdout.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/zhanghong/Documents/编程/xinouan/server/logs/stderr.log</string>
+
+    <!-- 进程 PID 记录 -->
+    <key>PIDFile</key>
+    <string>/Users/zhanghong/Documents/编程/xinouan/server/logs/xinouan.pid</string>
+
+    <!-- 资源限制（商用保护） -->
+    <key>SoftResourceLimits</key>
+    <dict>
+        <key>NumberOfFiles</key>
+        <integer>1000</integer>
+    </dict>
+
+    <!-- 只允许一个实例 -->
+    <key>ServiceIPC</key>
+    <false/>
+</dict>
+</plist>

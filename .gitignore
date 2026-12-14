@@ -1,0 +1,29 @@
+# node modules
+**/node_modules/
+
+# build output
+big-screen/dist/
+admin/dist/
+
+# runtime data
+server/uploads/**
+!server/uploads/.gitkeep
+server/logs/
+server/db/*.sqlite
+server/db/*.sqlite-journal
+server/db/*.sqlite-shm
+server/db/*.sqlite-wal
+
+# env
+.env
+.env.local
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# snapshots
+.snapshots/
