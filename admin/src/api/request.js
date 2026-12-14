@@ -1,7 +1,9 @@
 import axios from 'axios'
 
 const api = axios.create({
-  baseURL: 'http://localhost:3000/api',
+  // 用相对路径：前后端同域同端口部署（Express 同时 serve 静态 + API）
+  // 开发时 Vite proxy 到 localhost:3000，生产时直接命中 Express 路由
+  baseURL: '/api',
   timeout: 15000,
 })
 
